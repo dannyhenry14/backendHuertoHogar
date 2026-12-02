@@ -45,7 +45,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/pedido/mis-pedidos").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/pedido").authenticated()
                 .requestMatchers("/api/pedido", "/api/pedido/**").hasRole("ADMIN")
-                .requestMatchers("/api/detallePedido", "/api/detallePedido/**").authenticated()
+                .requestMatchers("/api/detallePedido", "/api/detallePedido/**").hasRole("ADMIN")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated()
             )

@@ -19,24 +19,34 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.verduleria.models.entities.Pedido;
 import com.example.verduleria.services.PedidoService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @CrossOrigin(origins = "*")
 @RequestMapping("/api/pedido")
 @RestController
+@Tag(name = "Pedidos", description = "Gestión de pedidos. Un usuario con sesión puede crear pedidos y ver los suyos; el resto es solo ADMIN")
 public class PedidoController {
 
     @Autowired
     private PedidoService pedidoService;
 
+    @Operation(summary = "Listar todos los pedidos",
+               description = "Solo ADMIN. Devuelve los pedidos de todos los usuarios.")
     @GetMapping("")
     public List<Pedido> obtenerTodosLosPedidos() {
         return pedidoService.obtenerTodo();
     }
 
+    @Operation(summary = "Listar mis pedidos",
+               description = "Requiere token. Devuelve solo los pedidos del usuario dueño del token.")
     @GetMapping("/mis-pedidos")
     public List<Pedido> obtenerMisPedidos(Authentication auth) {
         return pedidoService.obtenerPorCorreo(auth.getName());
     }
 
+    @Operation(summary = "Obtener un pedido por id",
+               description = "Solo ADMIN. Responde 404 si el pedido no existe.")
     @GetMapping("/{id}")
     public ResponseEntity<Pedido> obtenerPedidoPorId(@PathVariable Long id) {
         Pedido pedido = pedidoService.obtenerPorId(id);
@@ -46,6 +56,8 @@ public class PedidoController {
         return ResponseEntity.ok(pedido);
     }
 
+    @Operation(summary = "Crear un pedido",
+               description = "Requiere token. Responde 201 con el pedido creado o 400 si el pedido no es válido.")
     @PostMapping("")
     public ResponseEntity<Pedido> crearPedido(@RequestBody Pedido pedido) {
         Pedido creado = pedidoService.guardar(pedido);
@@ -55,6 +67,8 @@ public class PedidoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
+    @Operation(summary = "Actualizar un pedido",
+               description = "Solo ADMIN. Responde 404 si el pedido no existe.")
     @PutMapping("/{id}")
     public ResponseEntity<Pedido> actualizarPedido(@PathVariable Long id, @RequestBody Pedido pedido) {
         Pedido actualizado = pedidoService.actualizar(id, pedido);
@@ -64,6 +78,8 @@ public class PedidoController {
         return ResponseEntity.ok(actualizado);
     }
 
+    @Operation(summary = "Eliminar un pedido",
+               description = "Solo ADMIN. Responde 204 si se eliminó o 404 si no existe.")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarPedido(@PathVariable Long id) {
         if (!pedidoService.eliminar(id)) {
