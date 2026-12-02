@@ -24,21 +24,21 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @CrossOrigin(origins = "*")
 @RequestMapping("/api/detallePedido")
 @RestController
-@Tag(name = "Detalle de pedidos", description = "Líneas de cada pedido (producto y cantidad). Todos los endpoints exigen sesión")
+@Tag(name = "Detalle de pedidos", description = "Líneas de cada pedido (producto y cantidad). Solo ADMIN")
 public class DetallePedidoController {
 
     @Autowired
     private DetallePedidoService detallePedidoService;
 
     @Operation(summary = "Listar todos los detalles",
-               description = "Requiere token. Devuelve los detalles de todos los pedidos.")
+               description = "Solo ADMIN. Devuelve los detalles de todos los pedidos.")
     @GetMapping("")
     public List<DetallePedido> obtenerTodosLosDetalles() {
         return detallePedidoService.obtenerTodo();
     }
 
     @Operation(summary = "Obtener un detalle por id",
-               description = "Requiere token. Responde 404 si el detalle no existe.")
+               description = "Solo ADMIN. Responde 404 si el detalle no existe.")
     @GetMapping("/{id}")
     public ResponseEntity<DetallePedido> obtenerDetallePorId(@PathVariable Long id) {
         DetallePedido detalle = detallePedidoService.obtenerPorId(id);
@@ -49,14 +49,14 @@ public class DetallePedidoController {
     }
 
     @Operation(summary = "Listar los detalles de un pedido",
-               description = "Requiere token. Devuelve las líneas del pedido indicado.")
+               description = "Solo ADMIN. Devuelve las líneas del pedido indicado.")
     @GetMapping("/pedido/{pedidoId}")
     public List<DetallePedido> obtenerDetallesPorPedido(@PathVariable Long pedidoId) {
         return detallePedidoService.obtenerPorPedido(pedidoId);
     }
 
     @Operation(summary = "Crear un detalle",
-               description = "Requiere token. Responde 201 con el detalle creado o 400 si el detalle no es válido.")
+               description = "Solo ADMIN. Responde 201 con el detalle creado o 400 si el detalle no es válido.")
     @PostMapping("")
     public ResponseEntity<DetallePedido> crearDetalle(@RequestBody DetallePedido detalle) {
         DetallePedido creado = detallePedidoService.guardar(detalle);
@@ -67,7 +67,7 @@ public class DetallePedidoController {
     }
 
     @Operation(summary = "Actualizar un detalle",
-               description = "Requiere token. Responde 404 si el detalle no existe.")
+               description = "Solo ADMIN. Responde 404 si el detalle no existe.")
     @PutMapping("/{id}")
     public ResponseEntity<DetallePedido> actualizarDetalle(@PathVariable Long id, @RequestBody DetallePedido detalle) {
         DetallePedido actualizado = detallePedidoService.actualizar(id, detalle);
@@ -78,7 +78,7 @@ public class DetallePedidoController {
     }
 
     @Operation(summary = "Eliminar un detalle",
-               description = "Requiere token. Responde 204 si se eliminó o 404 si no existe.")
+               description = "Solo ADMIN. Responde 204 si se eliminó o 404 si no existe.")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarDetalle(@PathVariable Long id) {
         if (!detallePedidoService.eliminar(id)) {
